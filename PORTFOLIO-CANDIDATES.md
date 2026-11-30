@@ -2,6 +2,26 @@
 
 Sanitized highlights swept from weekly digests. Staging only, nothing here is published until promoted into index.html by hand. Raw source lives in the private accomplishments repo.
 
+## Peer recognition, mid-September to end of November 2026
+
+**Suggested section:** Leadership
+
+From mid-September through the end of November, internal peer recognition logged eleven acknowledgements from eight different colleagues, plus one additional contribution added to an existing one. The two most frequently applied value tags were collaboration and reliability and stewardship, seven times each, followed by initiative (2). Counts only, taken from the recognition log; no quotes, since a colleague's recognition is internal correspondence.
+
+## Week ending 2026-11-27
+
+**Suggested section:** Case Study
+
+A client's online checkout started failing after the card had already been charged, so payers saw an error, tried again, and were charged twice. The payment package looked like the obvious suspect. I traced every failure back to a single custom field the client had added themselves, whose name collided with a field the package already uses. The fix was removing the client's field rather than waiting on a vendor patch, and I gave the team a quick way to read the processor's transaction reference prefixes so they could tell a real charge from a failed attempt when cleaning up.
+
+**Suggested section:** Case Study
+
+Lead conversion broke at the same time for two unrelated integrations: a recruitment portal and a third party vendor's system. The shared cause was a one-character change. A status value had been renamed with a capital letter, and the managed package that converts leads sets the original lowercase text, so every conversion failed the match. I renamed the value back in place in both the test and production environments, verified each, and handed the steps to the person responsible for the remaining environment.
+
+**Suggested section:** Leadership
+
+A client asked for a sync behavior that turned out to be a hard limit of the finance platform: it files each person under one organization ID per batch, and the request needed two. I named it as a platform limit rather than a configuration problem, held the remaining few hundred records so nothing went in half-correct, and restated the explanation in three lines when the first version didn't land. The bigger outcome was a process decision: integration requests like this one now get scoped and agreed internally before anything is promised to a client, because this one had skipped that step.
+
 ## Week ending 2026-11-20
 
 **Suggested section:** Case Study
