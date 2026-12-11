@@ -2,6 +2,16 @@
 
 Sanitized highlights swept from weekly digests. Staging only, nothing here is published until promoted into index.html by hand. Raw source lives in the private accomplishments repo.
 
+## Week ending 2026-12-11
+
+**Suggested section:** Case Study
+
+A multi-chapter membership organization's new finance-system integration was ready to launch, but a script that mapped member and relationship identifiers had a subtle field-selection bug that would have let duplicate records accumulate in the back-office system. I held the production cutover until that fix was verified, then rolled it out one chapter at a time rather than switching every chapter at once, checking the first batches before opening it to the rest. The sync was confirmed working in both directions within two days, and I handed the organization's own team and account staff the steps to operate it going forward.
+
+**Suggested section:** Leadership
+
+When a single sign-on identity provider we integrate dozens of client organizations through shipped a major version, I went back through every outside vendor who had, at some point, asked for a sign-in method we'd said no to under the old version. Rather than let a stale answer sit, I reached out to each one with a plain status update and no invented timelines, and before any of those notices went out, I made sure the documentation they'd actually land on was corrected first. I also gave the internal account team a ready-made explainer so they didn't each have to answer the same question separately.
+
 ## Peer recognition, mid-September to end of November 2026
 
 **Suggested section:** Leadership
