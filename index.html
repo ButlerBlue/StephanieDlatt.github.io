@@ -216,7 +216,7 @@
   <section id="selected-work" class="case-study">
     <div class="rule"></div>
     <h2>Selected Work</h2>
-    <p class="section-lede">Three pieces of work that show how I decide, not just what I built. The full narratives follow, along with seven more.</p>
+    <p class="section-lede">Three pieces of work that show how I decide, not just what I built. Each now has its own page, with a synthetic companion artifact. Seven more case studies follow below.</p>
 
     <div class="cards">
 
@@ -226,7 +226,7 @@
         <p>Designed the Salesforce-side schema, permission model, packaging strategy and API approach for a partner platform I never had a login to. Worked with the vendor's engineering lead to split responsibilities, verify the Salesforce half myself, and leave behind a reusable production package.</p>
         <p class="proves">Shows architecture decisions under ambiguity, least-privilege scoping, and reuse across every future client rather than one.</p>
         <ul class="tags"><li>Schema design</li><li>Least privilege</li><li>Managed packaging</li></ul>
-        <a class="more" href="#cs-no-login">Read case study</a>
+        <a class="more" href="work/secure-partner-integration/">Read case study</a>
       </article>
 
       <article class="card">
@@ -235,7 +235,7 @@
         <p>Worked on migration efforts involving roughly a hundred thousand legacy member records against a billing run that does not move. Rebuilt the Salesforce-side authentication from scratch when earlier patches kept drifting, and argued to keep staging validation when the deadline made skipping it tempting.</p>
         <p class="proves">Shows root-cause judgment over repeat patching, and a sign-off treated as a risk decision rather than a status check.</p>
         <ul class="tags"><li>Identity reconciliation</li><li>Production risk</li><li>Root cause</li></ul>
-        <a class="more" href="#cs-auth-rebuild">Read case study</a>
+        <a class="more" href="work/identity-migration/">Read case study</a>
       </article>
 
       <article class="card">
@@ -244,7 +244,7 @@
         <p>Helped evaluate, establish and operationalize a technology partnership at company level rather than wiring up one more connector. Weighed technical feasibility against commercial terms, client value, and the internal process needed to keep it working past the first renewal.</p>
         <p class="proves">Shows technical and commercial range, and partner ownership that outlasts the integration itself.</p>
         <ul class="tags"><li>Vendor evaluation</li><li>Commercial fit</li><li>Rollout ownership</li></ul>
-        <a class="more" href="#cs-partner">Read case study</a>
+        <a class="more" href="work/partner-rollout/">Read case study</a>
       </article>
 
     </div>
@@ -253,63 +253,20 @@
       <h3 class="group">Full case studies</h3>
     <div class="meta">Vendor Integration &middot; Salesforce Architecture &middot; Knowledge Transfer</div>
     <h3 id="cs-no-login">Building an integration for a system I never had a login to</h3>
-
     <div class="block">
-      <div class="label">Situation</div>
-      <p>A third party vendor needed a Salesforce integration built for their platform. Their lead engineer was sharp and thorough, but new to Salesforce entirely, and I never had a login, an admin panel view, or any direct visibility into their system across the several months we worked together.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Approach</div>
-      <p>Most of the early work was knowledge transfer: what a permission set is and how it differs from a profile, why "the object is accessible" and "the field has a value" are two separate promises, why a system user needs API access enabled at the profile level before anything else works.</p>
-      <p>But the harder half of the work wasn't admin configuration. It was schema design: how an application record relates to its reviewers, its grades, and its comments, and which identifier survives if an email address changes but a record cannot. It was an API architecture decision hiding inside a volume question: records moved through the sObject Collections API, capped at two hundred records per request, or through an asynchronous bulk job built for larger loads. And it was a packaging decision most admins never touch: which org owns a Salesforce package once it's created, and what breaks for every future client if that ownership is wrong from the start.</p>
-      <p>The permission set itself was scoped tight on purpose: full access on the objects that belonged to the vendor, since they were the source of truth for that data, and read only access on a short list of named fields everywhere else. Two versions of the same permission set were built, one for clients licensing the connector as a full platform user, one for the cheaper API only integration license, since those two license types quietly support different permissions.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Working without visibility</div>
-      <p>I never tried to reconstruct their platform in my head. When the engineer described how a record connected to another, I took the description at face value and reasoned from what Salesforce needed to receive, not from a guess about what their database looked like. My side of the integration, I verified myself, directly. Their side, I trusted them to be the expert on, because they were.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Outcome</div>
-      <p>A production integration that installs the same scoped, tested package for every future client the vendor signs, and a vendor engineer who went from no Salesforce experience to shipping schema changes independently. He thanked me for being direct about timelines instead of vague. I'd take that over almost any other compliment the project produced.</p>
+      <p>This case now has its own page, with the full narrative, the API-resource decision record, a permission matrix and a sample request shape. <a href="work/secure-partner-integration/">Read it here &rarr;</a></p>
     </div>
 
     <div class="meta" style="margin-top: 50px;">Production Migration &middot; Identity &amp; Access &middot; Risk Management</div>
     <h3 id="cs-auth-rebuild">Rebuilding an authentication layer that three other fixes hadn't held</h3>
-
     <div class="block">
-      <div class="label">Situation</div>
-      <p>Several membership organizations needed on the order of a hundred thousand legacy member records remapped from an old system's IDs to new Salesforce IDs, against a billing run that does not move because the work isn't finished. On one of them, authentication kept drifting. More than one attempt to patch the configuration had already failed to hold.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Approach</div>
-      <p>Instead of patching the same configuration a fourth time, I rebuilt that organization's Salesforce-side authentication from scratch: a new External Client App, fresh credentials, nothing inherited from whatever state it had drifted into. Because this was the first time a mass production sync had run at this volume, I flagged the risk of skipping staging validation to save time and argued for keeping it, even with the deadline pressing. Partway through, a platform constraint surfaced that nobody had hit before: the billing system would only accept one relationship or role per member per batch. I filed it as a permanent fix rather than letting it become a one-off workaround someone would have to remember next time.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Outcome</div>
-      <p>The migration held, and every organization behind it in the queue moved forward on my sign-off rather than ahead of it. The work got unsolicited recognition from leadership above my own manager, which does not happen for a quiet fix. The batch constraint I filed outlived the project: every mass sync at that volume since has run into the same limit, so the fix is permanent instead of tribal knowledge.</p>
+      <p>This case now has its own page, with the full narrative, a synthetic identifier crosswalk, a reconciliation report and the stop/go criteria used at sign-off. <a href="work/identity-migration/">Read it here &rarr;</a></p>
     </div>
 
     <div class="meta" style="margin-top: 50px;">Partner Development &middot; Vendor Relationships &middot; Cross-Functional Rollout</div>
-    <h3>Bringing in a partner, not just building for one</h3>
-
+    <h3 id="cs-partner-archive">Bringing in a partner, not just building for one</h3>
     <div class="block">
-      <div class="label">Situation</div>
-      <p>Most of the integrations I own started as relationships I inherited: an existing vendor, an existing agreement, my job to make the technical side hold up. This one I helped build from the ground up. A fintech partner had a product that filled a real gap for our client base, and the question was whether to bring it in as a company-level partnership rather than a one-off connector for a single client.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Approach</div>
-      <p>The technical integration turned out to be maybe a third of the work. The rest was evaluating whether the partnership actually made sense: what the product did that we could not, what it would cost our clients against what it would save them, and what the revenue-share terms needed to look like for both sides to still want the relationship past the first renewal. Once the deal was struck, I wrote and circulated the internal rollout plan myself, because a partnership that lives only in a signed agreement and nobody's calendar is not actually live yet. I have since written vendor-vetting criteria for another organization's partner program too, since the questions that matter (how they handle authentication, what happens when their side fails, who owns the data in a dispute) are the same questions regardless of whose logo is on the letterhead.</p>
-    </div>
-
-    <div class="block">
-      <div class="label">Outcome</div>
-      <p>The partnership became a standing option across our client base rather than a single deal, and I still maintain more than two dozen partner and integrator relationships built the same way. The measure I actually care about: a vendor whose product had a real bug once fixed it because we found it and told them plainly, not because we made it their problem in public. That is what a relationship built to last past the first renewal looks like from the other side of the table.</p>
+      <p>This case now has its own page, with the full narrative, a synthetic vendor scorecard, a shared-responsibility matrix and the decision log. <a href="work/partner-rollout/">Read it here &rarr;</a></p>
     </div>
 
     <div class="meta" style="margin-top: 50px;">Archives &middot; Information Architecture &middot; Records Consolidation</div>
