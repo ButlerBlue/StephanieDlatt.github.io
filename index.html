@@ -109,7 +109,7 @@
   header.hero p.identity { font-size: 14px; letter-spacing: 1px; color: #8C7395; margin: 0 0 30px; }
   .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
   .cta { display: inline-block; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; padding: 13px 22px; border-radius: 6px; font-weight: 700; }
-  .cta.primary { background: var(--magenta); color: var(--white); }
+  .cta.primary { background: var(--magenta); color: var(--bg); }
   .cta.primary:hover { background: var(--yellow); color: var(--bg); }
   .cta.secondary { border: 2px solid var(--muted); color: var(--lavender); }
   .cta.secondary:hover { border-color: var(--magenta); color: var(--white); }
@@ -262,7 +262,7 @@
     <div class="block">
       <div class="label">Approach</div>
       <p>Most of the early work was knowledge transfer: what a permission set is and how it differs from a profile, why "the object is accessible" and "the field has a value" are two separate promises, why a system user needs API access enabled at the profile level before anything else works.</p>
-      <p>But the harder half of the work wasn't admin configuration. It was schema design: how an application record relates to its reviewers, its grades, and its comments, and which identifier survives if an email address changes but a record cannot. It was an API architecture decision hiding inside a volume question: records moved through synchronous calls capped at two hundred each, or through an asynchronous bulk job built for larger loads. And it was a packaging decision most admins never touch: which org owns a Salesforce package once it's created, and what breaks for every future client if that ownership is wrong from the start.</p>
+      <p>But the harder half of the work wasn't admin configuration. It was schema design: how an application record relates to its reviewers, its grades, and its comments, and which identifier survives if an email address changes but a record cannot. It was an API architecture decision hiding inside a volume question: records moved through the sObject Collections API, capped at two hundred records per request, or through an asynchronous bulk job built for larger loads. And it was a packaging decision most admins never touch: which org owns a Salesforce package once it's created, and what breaks for every future client if that ownership is wrong from the start.</p>
       <p>The permission set itself was scoped tight on purpose: full access on the objects that belonged to the vendor, since they were the source of truth for that data, and read only access on a short list of named fields everywhere else. Two versions of the same permission set were built, one for clients licensing the connector as a full platform user, one for the cheaper API only integration license, since those two license types quietly support different permissions.</p>
     </div>
 
@@ -839,7 +839,7 @@ For those wanting to learn more about a waggle dance, because I certainly did: h
         
 <p>Before any security questions, we had a schema to design. How an application record relates to its reviewers, grades, and comments. What happens when two relationships need to point to the same person? Which identifier survives if an email address changes but a record cannot.</p>
 
-<p>An API architecture decision was hidden in a volume question that sounded simple. Five thousand records, moved through synchronous calls capped at two hundred records each. Or an asynchronous bulk job, built for exactly that kind of end-of-cycle load.</p>
+<p>An API architecture decision was hidden in a volume question that sounded simple. Five thousand records, moved through the sObject Collections API, capped at two hundred records per request. Or an asynchronous bulk job, built for exactly that kind of end-of-cycle load.</p>
 
 <p>And underneath it all, a packaging problem most admins never touch. Which org actually owns the package once you create it? Why a sandbox and a production org authenticate against two different endpoints. What quietly breaks for every future client if that ownership is wrong from the start and nobody catches it early.</p>
       </div>
@@ -853,7 +853,7 @@ For those wanting to learn more about a waggle dance, because I certainly did: h
       </div>
       <div class="beat">
         <p class="beat-head">But most of it wasn't admin work.</p>
-        <p class="beat-body">A schema to design. An API architecture call: two hundred records per synchronous call, or an async bulk job. A packaging decision most admins never touch.</p>
+        <p class="beat-body">A schema to design. An API architecture call: two hundred records per sObject Collections request, or an async bulk job. A packaging decision most admins never touch.</p>
       </div>
       <div class="beat">
         <p class="beat-head">That's architecture and integration design.</p>
