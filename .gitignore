@@ -1,0 +1,6 @@
+# Staging/working files for portfolio content never belong in this public repo.
+# Weekly accomplishment sweeps and case-study candidates are drafted in the
+# private accomplishments repo and reviewed there before anything is promoted
+# into index.html by hand.
+PORTFOLIO-CANDIDATES.md
+*.staging.md
