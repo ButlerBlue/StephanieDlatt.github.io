@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure partner integration architecture | Stephanie Dlatt</title>
+<link rel="canonical" href="https://stephaniedlatt.com/work/secure-partner-integration/">
+<meta name="description" content="Designing the Salesforce-side schema, permission model, API resource selection and packaging for a partner integration, verified without ever having a login to the partner's own platform.">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stephanie Dlatt">
+<meta property="og:title" content="Secure partner integration architecture | Stephanie Dlatt">
+<meta property="og:description" content="Schema, least-privilege permissioning, API resource selection and packaging for an integration built without ever seeing the partner's own system.">
+<meta property="og:url" content="https://stephaniedlatt.com/work/secure-partner-integration/">
+<meta property="og:image" content="https://stephaniedlatt.com/assets/social-card-2026.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Secure partner integration architecture | Stephanie Dlatt">
+<meta name="twitter:description" content="Schema, least-privilege permissioning, API resource selection and packaging for an integration built without ever seeing the partner's own system.">
+<meta name="twitter:image" content="https://stephaniedlatt.com/assets/social-card-2026.png">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23140D1A'/%3E%3Cg fill='none' stroke='%23F03A8F' stroke-width='2'%3E%3Crect x='4' y='9' width='10' height='8' rx='1.5'/%3E%3Crect x='18' y='9' width='10' height='8' rx='1.5'/%3E%3C/g%3E%3Cline x1='6' y1='13' x2='12' y2='13' stroke='%23FFE066' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='20' y1='13' x2='26' y2='13' stroke='%234A2E52' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #140D1A; --white: #FFFFFF; --lavender: #C9A6D4; --magenta: #F03A8F; --muted: #4A2E52; --yellow: #FFE066; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--lavender); font-family: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--white); margin: 0; }
+  a { color: var(--yellow); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 28px; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--magenta); color: var(--white); padding: 12px 18px; z-index: 50; text-decoration: none; }
+  .skip:focus { left: 0; }
+  a:focus-visible, summary:focus-visible, .cta:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+  nav.top { padding: 30px 0 0; display: flex; gap: 26px; flex-wrap: wrap; }
+  nav.top a { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; color: var(--lavender); border-bottom: 2px solid transparent; padding-bottom: 4px; }
+  nav.top a:hover { color: var(--white); border-bottom-color: var(--magenta); }
+
+  .kicker { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--magenta); font-weight: 700; margin: 36px 0 16px; }
+  h1.title { font-size: 36px; line-height: 1.25; margin-bottom: 30px; }
+
+  .glance { background: rgba(255,255,255,0.03); border: 1px solid var(--muted); border-radius: 10px; padding: 26px 28px; margin-bottom: 44px; }
+  .glance dl { margin: 0; display: grid; grid-template-columns: 180px 1fr; gap: 10px 18px; }
+  .glance dt { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--magenta); font-weight: 700; }
+  .glance dd { margin: 0; font-size: 15px; color: var(--lavender); }
+  @media (max-width: 560px) { .glance dl { grid-template-columns: 1fr; } .glance dt { margin-top: 10px; } }
+
+  section.block { padding: 36px 0; border-bottom: 1px solid var(--muted); }
+  section.block:last-of-type { border-bottom: none; }
+  section.block h2 { font-size: 24px; margin-bottom: 18px; }
+  section.block p { font-size: 16px; margin: 0 0 16px; }
+
+  .diagram-note { font-size: 13px; color: #8C7395; font-style: italic; margin-top: 10px; }
+  figure.diagram { margin: 0 0 18px; }
+
+  table.artifact { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  table.artifact th, table.artifact td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--muted); vertical-align: top; }
+  table.artifact th { color: var(--white); font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; background: rgba(255,255,255,0.03); }
+  code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+  pre.contract { background: rgba(255,255,255,0.04); border: 1px solid var(--muted); border-radius: 8px; padding: 18px 20px; font-size: 13.5px; color: var(--lavender); overflow-x: auto; margin: 0 0 18px; }
+  .synthetic-flag { display: inline-block; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--bg); background: var(--yellow); border-radius: 20px; padding: 4px 12px; font-weight: 700; margin-bottom: 14px; }
+
+  footer { padding: 60px 0 90px; font-size: 14px; color: #8C7395; }
+  footer a { color: var(--lavender); }
+  .back { display: inline-block; margin: 50px 0 0; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="top" aria-label="Sections">
+    <a href="../../index.html">Home</a>
+    <a href="../index.html">Selected Work</a>
+    <a href="../../index.html#writing">Writing</a>
+    <a href="https://github.com/ButlerBlue/integration-playbook" target="_blank" rel="noopener">Integration Playbook</a>
+    <a href="../../index.html#contact">Contact</a>
+  </nav>
+
+  <main id="main">
+  <div class="kicker">Salesforce Architecture &middot; Secure APIs &middot; Technical Collaboration</div>
+  <h1 class="title">Secure integration architecture for a platform I could not see</h1>
+
+  <div class="glance">
+    <dl>
+      <dt>Business problem</dt>
+      <dd>A third-party vendor needed a production-grade Salesforce integration, but their engineering lead was new to Salesforce entirely, and I never had a login, an admin panel view, or any direct visibility into their platform across the months we worked together.</dd>
+      <dt>My responsibility</dt>
+      <dd>The Salesforce-side schema, permission model, API resource selection and packaging strategy, verified independently of the vendor's own system.</dd>
+      <dt>Collaborating functions</dt>
+      <dd>The vendor's lead engineer, who owned and verified their own platform's half of the integration.</dd>
+      <dt>Constraints</dt>
+      <dd>No direct visibility into the partner platform; a record-volume decision that determined which Salesforce API resource to build against; a reuse requirement, since the same package would need to install for every future client the vendor signed, not just this one.</dd>
+      <dt>Verified outcome</dt>
+      <dd>A production integration package reused for every subsequent client the vendor has signed since, and a vendor engineer who went from no Salesforce experience to shipping schema changes independently.</dd>
+      <dt>Status</dt>
+      <dd>Completed &middot; implemented and verified</dd>
+    </dl>
+  </div>
+
+  <section class="block">
+    <h2>Context and success criteria</h2>
+    <p>The vendor's platform was the source of truth for its own data. Salesforce needed to receive and act on that data correctly, securely and at a volume that would only grow as the vendor signed more clients. Success meant a Salesforce-side design that didn't depend on me understanding the vendor's internal system, since I never had access to it, and a package scoped tightly enough that handing it to the next client wouldn't require rebuilding the permission model from scratch.</p>
+  </section>
+
+  <section class="block">
+    <h2>Architecture and boundaries</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="arch-title arch-desc" width="100%" height="auto" style="max-width:640px;">
+        <title id="arch-title">Trust boundary between the vendor's platform and the Salesforce org</title>
+        <desc id="arch-desc">Two boxes, one for the vendor's platform and one for the Salesforce org, divided by a dashed trust boundary. Data flows from the vendor's platform through a scoped integration user into Salesforce objects; the Salesforce org exposes a packaged permission set back to the vendor's integration user.</desc>
+        <rect x="10" y="30" width="260" height="160" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="30" y="56" fill="#FFFFFF" font-family="Georgia, serif" font-size="15">Vendor platform</text>
+        <text x="30" y="80" fill="#C9A6D4" font-size="12">(source of truth, vendor-owned)</text>
+        <rect x="30" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="40" y="123" fill="#C9A6D4" font-size="12">Applications</text>
+        <rect x="150" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="160" y="123" fill="#C9A6D4" font-size="12">Reviewers</text>
+        <line x1="190" y1="30" x2="190" y2="12" stroke="#8C7395" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="130" y="18" fill="#8C7395" font-size="11" letter-spacing="1">TRUST BOUNDARY</text>
+        <line x1="320" y1="10" x2="320" y2="210" stroke="#8C7395" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <rect x="370" y="30" width="260" height="160" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="390" y="56" fill="#FFFFFF" font-family="Georgia, serif" font-size="15">Salesforce org</text>
+        <text x="390" y="80" fill="#C9A6D4" font-size="12">(packaged, least-privilege)</text>
+        <rect x="390" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="400" y="123" fill="#C9A6D4" font-size="12">Grades</text>
+        <rect x="510" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="518" y="123" fill="#C9A6D4" font-size="12">Comments</text>
+        <path d="M270 118 H360" stroke="#F03A8F" stroke-width="2" fill="none"/>
+        <path d="M358 118 l-10 -6 v12 z" fill="#F03A8F"/>
+        <text x="272" y="108" fill="#FFE066" font-size="11">scoped integration user, write</text>
+        <path d="M370 150 H280" stroke="#4A2E52" stroke-width="2" fill="none"/>
+        <path d="M282 150 l10 -6 v12 z" fill="#4A2E52"/>
+        <text x="282" y="168" fill="#8C7395" font-size="11">read-only, named fields</text>
+      </svg>
+      <p class="diagram-note">Illustrative diagram, redrawn for publication. Field and object names shown are representative, not the vendor's actual schema.</p>
+    </figure>
+    <p>The permission set was scoped on purpose: full access on the objects that belonged to the vendor, since they were the source of truth for that data, and read-only access on a short list of named fields everywhere else. Two versions of the same permission set existed, one for clients licensing the connector as a full platform user and one for the cheaper API-only integration license, since those two license types support different permissions under the hood.</p>
+  </section>
+
+  <section class="block">
+    <h2>Decision and alternatives</h2>
+    <p>Two decisions shaped the design: which API resource to move records through, and how to scope access so the package was safe to hand to the next client without re-reviewing it line by line.</p>
+    <span class="synthetic-flag">Synthetic artifact, illustrative</span>
+    <p>The table below is a fictional architecture decision record, built to show the reasoning pattern rather than reproduce a real vendor's name or numbers.</p>
+    <table class="artifact">
+      <thead><tr><th>Criterion</th><th>sObject Collections</th><th>Bulk API 2.0</th></tr></thead>
+      <tbody>
+        <tr><td>Record volume per request</td><td>Up to 200 records per request, synchronous</td><td>No practical per-request cap; processed asynchronously in batches</td></tr>
+        <tr><td>Latency</td><td>Immediate response, good for interactive flows</td><td>Job-based; result polled after submission</td></tr>
+        <tr><td>Error handling</td><td>Per-record success/failure in the same response</td><td>Per-record results retrieved from a separate results file after the job completes</td></tr>
+        <tr><td>Fit for this integration</td><td>Chosen: matched the vendor's typical batch size and let the partner's app surface a pass/fail per record immediately</td><td>Reserved for a future historical backfill, not the steady-state sync</td></tr>
+      </tbody>
+    </table>
+    <p>Least-privilege scoping was the other half of the decision: rather than one broad integration user, the permission set drew a hard line between objects the vendor owned outright (full access) and everything else (read-only, named fields only), so a future client's rollout couldn't accidentally widen access beyond what that specific integration actually used.</p>
+  </section>
+
+  <section class="block">
+    <h2>Implementation and validation</h2>
+    <p>I designed and verified the Salesforce-side schema, permission sets, and packaging myself. The vendor's engineer owned and verified their platform's half; I took his description of how a record connected to another at face value and reasoned from what Salesforce needed to receive, rather than guessing at his system's internals. Negative paths were tested on the Salesforce side: records with a missing identifier, a vendor payload referencing a parent record that did not yet exist, and a client attempting to use the API-only permission set on the full-platform license path.</p>
+    <span class="synthetic-flag">Synthetic artifact, illustrative</span>
+    <table class="artifact">
+      <thead><tr><th>Permission set</th><th>Object</th><th>Access</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Vendor Integration &ndash; Full Platform</td><td>Applications</td><td>Create, Read, Edit</td><td>Vendor-owned object; vendor is source of truth</td></tr>
+        <tr><td>Vendor Integration &ndash; Full Platform</td><td>Contact (named fields)</td><td>Read only</td><td>Email and status fields only, field-level security enforced</td></tr>
+        <tr><td>Vendor Integration &ndash; API Only</td><td>Applications</td><td>Create, Read, Edit</td><td>Same object scope as above, via the API-only license type</td></tr>
+        <tr><td>Vendor Integration &ndash; API Only</td><td>Contact (named fields)</td><td>Read only</td><td>Identical field list; license type changes availability, not scope</td></tr>
+      </tbody>
+    </table>
+    <pre class="contract">POST /services/data/v62.0/composite/sobjects
+{
+  "allOrNone": false,
+  "records": [
+    {
+      "attributes": { "type": "Application__c" },
+      "External_Id__c": "APP-10432",
+      "Status__c": "Submitted",
+      "Reviewer_Email__c": "reviewer@example-partner.com"
+    }
+  ]
+}
+<span style="color:#8C7395">// Illustrative request shape only; field and object names are fictional.</span></pre>
+  </section>
+
+  <section class="block">
+    <h2>Outcome and limitations</h2>
+    <p>The package installs the same scoped, tested configuration for every new client the vendor signs, rather than a bespoke build each time. The vendor's engineer went from no Salesforce experience to shipping schema changes independently. The two-license-type permission set split has held up as the vendor's client base has grown; it has not yet been tested against a client requesting a third license tier, which would need its own review rather than an assumption that the existing split still covers it.</p>
+  </section>
+
+  <section class="block">
+    <h2>What I would do differently</h2>
+    <p>I would document the field-level security decisions in the package itself, not only in my own notes, the first time, rather than reconstructing the reasoning from memory when the second client's onboarding raised the same question six weeks later.</p>
+  </section>
+
+  <section class="block">
+    <h2>Related reading</h2>
+    <p>The reasoning behind the permission and API decisions here is generalized in the Integration Playbook: <a href="https://github.com/ButlerBlue/integration-playbook/blob/main/docs/03-integrator-security-playbook.md" target="_blank" rel="noopener">Third-Party Integrator Security Playbook</a> and <a href="https://github.com/ButlerBlue/integration-playbook/blob/main/docs/18-packaging-integration-for-reuse.md" target="_blank" rel="noopener">Packaging a Partner Integration into a Reusable Salesforce Package</a>.</p>
+    <a class="back" href="../">&larr; Back to Selected Work</a>
+  </section>
+  </main>
+
+  <footer>
+    <p>Stephanie Dlatt &middot; Greater Chicago Area &middot; <a href="https://www.linkedin.com/in/sdlatt" target="_blank" rel="noopener">linkedin.com/in/sdlatt</a></p>
+  </footer>
+</div>
+
+</body>
+</html>

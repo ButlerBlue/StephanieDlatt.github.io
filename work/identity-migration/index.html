@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity and migration risk at scale | Stephanie Dlatt</title>
+<link rel="canonical" href="https://stephaniedlatt.com/work/identity-migration/">
+<meta name="description" content="Rebuilding a drifting authentication layer and the authoritative list behind an OAuth migration, when roughly a hundred thousand legacy records and a billing run that does not pause leave no room for a patch that doesn't hold.">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stephanie Dlatt">
+<meta property="og:title" content="Identity and migration risk at scale | Stephanie Dlatt">
+<meta property="og:description" content="Root-cause judgment over repeat patching, and treating a migration sign-off as a risk decision rather than a status check.">
+<meta property="og:url" content="https://stephaniedlatt.com/work/identity-migration/">
+<meta property="og:image" content="https://stephaniedlatt.com/assets/social-card-2026.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Identity and migration risk at scale | Stephanie Dlatt">
+<meta name="twitter:description" content="Root-cause judgment over repeat patching, and treating a migration sign-off as a risk decision rather than a status check.">
+<meta name="twitter:image" content="https://stephaniedlatt.com/assets/social-card-2026.png">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23140D1A'/%3E%3Cg fill='none' stroke='%23F03A8F' stroke-width='2'%3E%3Crect x='4' y='9' width='10' height='8' rx='1.5'/%3E%3Crect x='18' y='9' width='10' height='8' rx='1.5'/%3E%3C/g%3E%3Cline x1='6' y1='13' x2='12' y2='13' stroke='%23FFE066' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='20' y1='13' x2='26' y2='13' stroke='%234A2E52' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #140D1A; --white: #FFFFFF; --lavender: #C9A6D4; --magenta: #F03A8F; --muted: #4A2E52; --yellow: #FFE066; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--lavender); font-family: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--white); margin: 0; }
+  a { color: var(--yellow); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 28px; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--magenta); color: var(--white); padding: 12px 18px; z-index: 50; text-decoration: none; }
+  .skip:focus { left: 0; }
+  a:focus-visible, summary:focus-visible, .cta:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+  nav.top { padding: 30px 0 0; display: flex; gap: 26px; flex-wrap: wrap; }
+  nav.top a { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; color: var(--lavender); border-bottom: 2px solid transparent; padding-bottom: 4px; }
+  nav.top a:hover { color: var(--white); border-bottom-color: var(--magenta); }
+
+  .kicker { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--magenta); font-weight: 700; margin: 36px 0 16px; }
+  h1.title { font-size: 36px; line-height: 1.25; margin-bottom: 30px; }
+
+  .glance { background: rgba(255,255,255,0.03); border: 1px solid var(--muted); border-radius: 10px; padding: 26px 28px; margin-bottom: 44px; }
+  .glance dl { margin: 0; display: grid; grid-template-columns: 180px 1fr; gap: 10px 18px; }
+  .glance dt { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--magenta); font-weight: 700; }
+  .glance dd { margin: 0; font-size: 15px; color: var(--lavender); }
+  @media (max-width: 560px) { .glance dl { grid-template-columns: 1fr; } .glance dt { margin-top: 10px; } }
+
+  section.block { padding: 36px 0; border-bottom: 1px solid var(--muted); }
+  section.block:last-of-type { border-bottom: none; }
+  section.block h2 { font-size: 24px; margin-bottom: 18px; }
+  section.block p { font-size: 16px; margin: 0 0 16px; }
+
+  .diagram-note { font-size: 13px; color: #8C7395; font-style: italic; margin-top: 10px; }
+  figure.diagram { margin: 0 0 18px; }
+
+  table.artifact { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  table.artifact th, table.artifact td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--muted); vertical-align: top; }
+  table.artifact th { color: var(--white); font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; background: rgba(255,255,255,0.03); }
+  .synthetic-flag { display: inline-block; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--bg); background: var(--yellow); border-radius: 20px; padding: 4px 12px; font-weight: 700; margin-bottom: 14px; }
+  ol.checklist { margin: 0 0 18px; padding-left: 22px; }
+  ol.checklist li { margin-bottom: 10px; font-size: 15px; }
+  ul.gatelist { margin: 0 0 18px; padding-left: 22px; }
+  ul.gatelist li { margin-bottom: 10px; font-size: 15px; }
+
+  footer { padding: 60px 0 90px; font-size: 14px; color: #8C7395; }
+  footer a { color: var(--lavender); }
+  .back { display: inline-block; margin: 50px 0 0; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="top" aria-label="Sections">
+    <a href="../../index.html">Home</a>
+    <a href="../index.html">Selected Work</a>
+    <a href="../../index.html#writing">Writing</a>
+    <a href="https://github.com/ButlerBlue/integration-playbook" target="_blank" rel="noopener">Integration Playbook</a>
+    <a href="../../index.html#contact">Contact</a>
+  </nav>
+
+  <main id="main">
+  <div class="kicker">Migration &middot; Identity &middot; Technical Risk</div>
+  <h1 class="title">Identity and migration risk at scale</h1>
+
+  <div class="glance">
+    <dl>
+      <dt>Business problem</dt>
+      <dd>A major migration effort involving on the order of a hundred thousand legacy member records needed to move onto new Salesforce IDs, against a billing run that does not pause for the work to finish. On one organization in scope, authentication kept drifting; more than one earlier patch had already failed to hold.</dd>
+      <dt>My responsibility</dt>
+      <dd>Rebuilding that organization's Salesforce-side authentication from scratch, and the staging validation call that decided whether the migration was safe to run at full volume. Separately, rebuilding the authoritative list of integrations affected by an unrelated identity-provider deprecation, instead of trusting an existing record.</dd>
+      <dt>Collaborating functions</dt>
+      <dd>Platform and engineering counterparts who confirmed the billing system's batch constraint once it surfaced; vendor and client-facing teams who needed separate, accurate migration notices.</dd>
+      <dt>Constraints</dt>
+      <dd>~100K legacy records in scope; a billing system that, as it turned out, would only accept one relationship or role per member per batch; deadline pressure that made skipping staging validation tempting; no reliable existing list of which client integrations an identity-provider's authentication-flow deprecation would actually touch.</dd>
+      <dt>Verified outcome</dt>
+      <dd>The migration held, with every downstream organization in the queue gated on sign-off rather than proceeding ahead of it. The batch constraint was filed as a permanent platform fact, not a one-off workaround. Rebuilding the affected-integrations list surfaced CRM mismatches before the identity migration began, not during it.</dd>
+      <dt>Status</dt>
+      <dd>Completed &middot; implemented and verified</dd>
+    </dl>
+  </div>
+
+  <section class="block">
+    <h2>Context and success criteria</h2>
+    <p>Two identity problems converged around the same period. First, a specific organization's authentication inside a larger legacy-ID migration kept drifting after repeated configuration patches, threatening every other organization queued behind it. Second, and separately, a federated single sign-on provider was deprecating its legacy authentication flow for every client organization integrated through it, and no one had a current, trustworthy list of exactly which integrations that would touch. Success in both cases meant the same thing: a fix that held on its own evidence, not on the assumption that the existing record was accurate.</p>
+  </section>
+
+  <section class="block">
+    <h2>Architecture and boundaries</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="idm-title idm-desc" width="100%" height="auto" style="max-width:640px;">
+        <title id="idm-title">Legacy identifier crosswalk feeding a gated migration</title>
+        <desc id="idm-desc">A legacy system box on the left holds old member identifiers. An arrow passes through a crosswalk and validation stage into a Salesforce box on the right holding new member identifiers, which only proceeds to a billing system box below it once a stop or go gate is cleared.</desc>
+        <rect x="10" y="20" width="200" height="90" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="28" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Legacy system</text>
+        <text x="28" y="64" fill="#C9A6D4" font-size="12">member_legacy_id</text>
+        <text x="28" y="84" fill="#C9A6D4" font-size="12">(source, read-only)</text>
+        <path d="M212 65 H300" stroke="#F03A8F" stroke-width="2" fill="none"/>
+        <path d="M298 65 l-10 -6 v12 z" fill="#F03A8F"/>
+        <rect x="300" y="35" width="120" height="60" rx="8" fill="none" stroke="#4A2E52" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="312" y="58" fill="#FFE066" font-size="12">Crosswalk +</text>
+        <text x="312" y="76" fill="#FFE066" font-size="12">validation</text>
+        <path d="M422 65 H500" stroke="#F03A8F" stroke-width="2" fill="none"/>
+        <path d="M498 65 l-10 -6 v12 z" fill="#F03A8F"/>
+        <rect x="430" y="20" width="200" height="90" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="448" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Salesforce org</text>
+        <text x="448" y="64" fill="#C9A6D4" font-size="12">member_uid (new)</text>
+        <text x="448" y="84" fill="#C9A6D4" font-size="12">rebuilt auth layer</text>
+        <path d="M530 112 V155" stroke="#8C7395" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+        <path d="M530 153 l-6 -10 h12 z" fill="#8C7395"/>
+        <rect x="430" y="155" width="200" height="60" rx="8" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="448" y="178" fill="#C9A6D4" font-size="12">Billing system</text>
+        <text x="448" y="196" fill="#FFE066" font-size="12">1 role per member/batch</text>
+        <rect x="40" y="150" width="200" height="60" rx="8" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="58" y="173" fill="#FFFFFF" font-size="13" font-weight="bold">STOP / GO GATE</text>
+        <text x="58" y="192" fill="#C9A6D4" font-size="11">cleared before full-volume run</text>
+      </svg>
+      <p class="diagram-note">Illustrative diagram, redrawn for publication. Identifiers and system names shown are representative, not real field names.</p>
+    </figure>
+    <p>The source of truth for identity was the legacy system for anything not yet migrated, and Salesforce once a record crossed over; the billing system downstream trusted whatever Salesforce handed it, which is why a drifting authentication layer upstream was a billing-correctness problem, not just a login problem.</p>
+  </section>
+
+  <section class="block">
+    <h2>Decision and alternatives</h2>
+    <p>The authentication layer had already been patched more than once without holding. The alternative to a rebuild was a fourth patch attempt, which would have cost less time up front and carried the same risk of drifting again. I rebuilt from scratch instead: a new external client app and fresh credentials, nothing inherited from whatever state it had drifted into. Separately, with the deadline pressing, the easy call was to skip staging validation at full production volume to save time, since this was the first time a sync had run at this scale. I argued against that and kept it, because the downside of validating and finding nothing was a delay; the downside of skipping it and finding something in production was every organization behind this one in the queue.</p>
+  </section>
+
+  <section class="block">
+    <h2>Implementation and validation</h2>
+    <p>Partway through validation, a platform constraint surfaced that nobody had hit before: the billing system would only accept one relationship or role per member per batch. Rather than let that become a one-off workaround someone would have to remember next time, I filed it as a permanent constraint. On the separate identity-provider deprecation, I rebuilt the full list of affected client organizations and integrations from scratch instead of trusting the existing record, cross-checking it against the CRM as I went, and drafted vendor-facing and client-facing migration notices separately so each audience received what actually applied to them.</p>
+    <span class="synthetic-flag">Synthetic artifacts, illustrative</span>
+    <p>The tables below use a fictional organization, Crestline Federation, to show the shape of the crosswalk and reconciliation work without reproducing any real member data.</p>
+    <table class="artifact">
+      <thead><tr><th>Legacy ID</th><th>New member_uid</th><th>Match method</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>CFID-88213</td><td>a0X7g000003a1Z9</td><td>Exact external-ID match</td><td>Migrated</td></tr>
+        <tr><td>CFID-88214</td><td>a0X7g000003a1ZA</td><td>Exact external-ID match</td><td>Migrated</td></tr>
+        <tr><td>CFID-88215</td><td>&mdash;</td><td>No match on external ID or email</td><td>Held for manual review</td></tr>
+        <tr><td>CFID-88216</td><td>a0X7g000003a1ZB</td><td>Matched on email after external-ID miss</td><td>Migrated, flagged for crosswalk audit</td></tr>
+      </tbody>
+    </table>
+    <table class="artifact">
+      <thead><tr><th>Reconciliation check</th><th>Source count</th><th>Destination count</th><th>Variance</th></tr></thead>
+      <tbody>
+        <tr><td>Active members, Batch 1</td><td>4,812</td><td>4,812</td><td>0</td></tr>
+        <tr><td>Active members, Batch 2</td><td>5,030</td><td>5,026</td><td>4 (held for manual review)</td></tr>
+        <tr><td>Relationship roles, Batch 2</td><td>5,030</td><td>5,030</td><td>0 after batch split to 1-per-member</td></tr>
+      </tbody>
+    </table>
+    <ol class="checklist">
+      <li>Dry-run crosswalk against a snapshot; confirm match rate before touching production.</li>
+      <li>Validate the billing batch-size constraint against a single test batch before the full run.</li>
+      <li>Run staging at production volume with monitoring in place, even under deadline pressure.</li>
+      <li>Compare source and destination counts per batch; hold any variance for manual review rather than forcing a match.</li>
+      <li>Require sign-off before the next queued organization proceeds.</li>
+    </ol>
+    <p>Stop/go criteria used at the sign-off gate:</p>
+    <ul class="gatelist">
+      <li><strong>Go</strong> if reconciliation variance is zero or every variance is explained and held for manual review, not silently forced.</li>
+      <li><strong>Go</strong> only after the batch-size constraint has been validated against the billing system directly, not assumed from documentation.</li>
+      <li><strong>Stop</strong> if staging validation was skipped for any reason, regardless of deadline pressure.</li>
+      <li><strong>Stop</strong> if authentication for the organization has required more than one patch attempt without a confirmed root cause.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>Outcome and limitations</h2>
+    <p>The migration held, and every organization behind it in the queue moved forward on sign-off rather than ahead of it. The batch constraint filed during this migration has applied to every mass sync at that volume since, so it is a permanent fix rather than tribal knowledge one person has to remember to mention. On the identity-provider deprecation, rebuilding the list surfaced CRM mismatches before the migration got underway, rather than during it, when they would have shown up as failed logins with no obvious cause. The crosswalk approach still depends on an external ID or email match; a member with neither current would still need manual resolution, which the process accounts for but does not eliminate.</p>
+  </section>
+
+  <section class="block">
+    <h2>What I would do differently</h2>
+    <p>I would build the reconciliation report as a standing, reusable check from the start of the first migration, rather than assembling it ad hoc under deadline pressure for this one organization and then having to generalize it afterward for the ones that followed.</p>
+  </section>
+
+  <section class="block">
+    <h2>Related reading</h2>
+    <p>The identity and reconciliation reasoning here is generalized in the Integration Playbook: <a href="https://github.com/ButlerBlue/integration-playbook/blob/main/docs/09-identity-vs-record-keys.md" target="_blank" rel="noopener">Identity Keys vs. Record Keys</a> and <a href="https://github.com/ButlerBlue/integration-playbook/blob/main/docs/11-runbook-historical-data-load.md" target="_blank" rel="noopener">Pre-Load Checks for a Historical Data Load</a>.</p>
+    <a class="back" href="../">&larr; Back to Selected Work</a>
+  </section>
+  </main>
+
+  <footer>
+    <p>Stephanie Dlatt &middot; Greater Chicago Area &middot; <a href="https://www.linkedin.com/in/sdlatt" target="_blank" rel="noopener">linkedin.com/in/sdlatt</a></p>
+  </footer>
+</div>
+
+</body>
+</html>
