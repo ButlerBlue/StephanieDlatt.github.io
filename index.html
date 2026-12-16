@@ -216,7 +216,7 @@
   <section id="selected-work" class="case-study">
     <div class="rule"></div>
     <h2>Selected Work</h2>
-    <p class="section-lede">Three pieces of work that show how I decide, not just what I built. Each now has its own page, with a synthetic companion artifact. Seven more case studies follow below.</p>
+    <p class="section-lede">Three pieces of work that show how I decide, not just what I built. Each now has its own page, with a synthetic companion artifact. Eight more case studies follow below.</p>
 
     <div class="cards">
 
@@ -395,6 +395,24 @@
     <div class="block">
       <div class="label">Outcome</div>
       <p>The open question I am still holding the vendor to: whether their fix actually switches to the permanent ID, or just refreshes the stored emails and recreates the same problem a year from now.</p>
+    </div>
+
+    <div class="meta" style="margin-top: 50px;">OAuth Migration &middot; Vendor Deadline &middot; Cross-Product Coordination</div>
+    <h3>A vendor notice that became everyone's deadline by morning</h3>
+
+    <div class="block">
+      <div class="label">Situation</div>
+      <p>A core platform vendor published a security notice retiring an older OAuth authentication method, with enforcement about three weeks out. By the next morning it was a Critical internal ticket, with a request to pull forward auth rework that had been scheduled for several months later, and the same change was cascading into two other products that depended on the same authentication approach.</p>
+    </div>
+
+    <div class="block">
+      <div class="label">Approach</div>
+      <p>I wrote the technical analysis of what the change actually required and what it would break, and that became the basis for the parallel ticket opened on the second product rather than each team re-deriving it from scratch. I picked the longer-term authentication method over the faster one on the table, reasoning from where each option would still hold once the vendor's real final deprecation date arrived months later, not just whether it cleared the immediate one. I traced the client failures the switch was already causing to a single configuration default, then pushed through the migration requests needed to move every affected client onto the durable method ahead of the enforcement date, using the clients that had already migrated cleanly as the template for the rest.</p>
+    </div>
+
+    <div class="block">
+      <div class="label">Outcome</div>
+      <p>Both products migrated on the vendor's timeline instead of improvising two separate responses, the failing clients were fixed the same day, and the authentication choice held past the vendor's real deprecation date instead of needing to be redone later. The same review also surfaced a larger audit still ahead, every app connection across the platform, which I took on in the same stretch.</p>
     </div>
     </div>
   </section>
