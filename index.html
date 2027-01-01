@@ -156,6 +156,18 @@
   .page-nav { margin-top: 0; padding-top: 30px; }
   .page-top { padding-top: 50px; }
   h1.page-title { font-size: 40px; margin-bottom: 18px; }
+
+  /* ---- design pass 2: quieter labels, artifact previews ---- */
+  .card-fig { margin: -6px -8px 18px; padding: 14px 10px 6px; border-radius: 8px; background: rgba(255,255,255,0.02); }
+  .card-fig svg { display: block; width: 100%; height: auto; }
+  @media (max-width: 620px) { .card-fig { display: none; } }
+  .case-study .meta, .card .meta, .post-card .post-meta { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--subtle); }
+  .case-study .block .label { text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--white); }
+  nav.top a { text-transform: none; letter-spacing: 0; font-size: 16px; }
+  details.post-card summary .toggle { text-transform: none; letter-spacing: 0; }
+  .card .more { text-transform: none; letter-spacing: 0; font-size: 16px; }
+  .full-list h3.group { text-transform: none; letter-spacing: 0; font-family: Georgia, "Times New Roman", serif; font-size: 24px; color: var(--white); }
+  .post-body .beat { border-left: none; padding-left: 0; }
 </style>
 </head>
 <body>
@@ -232,29 +244,97 @@
     <div class="cards">
 
       <article class="card">
+        <div class="card-fig"><svg viewBox="0 0 640 220" aria-hidden="true" focusable="false" width="100%" height="auto" >
+        <rect x="10" y="30" width="260" height="160" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="30" y="56" fill="#FFFFFF" font-family="Georgia, serif" font-size="15">Vendor platform</text>
+        <text x="30" y="80" fill="#C9A6D4" font-size="12">(source of truth, vendor-owned)</text>
+        <rect x="30" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="40" y="123" fill="#C9A6D4" font-size="12">Applications</text>
+        <rect x="150" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="160" y="123" fill="#C9A6D4" font-size="12">Reviewers</text>
+        <line x1="190" y1="30" x2="190" y2="12" stroke="#A993B2" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="130" y="18" fill="#A993B2" font-size="11" letter-spacing="1">TRUST BOUNDARY</text>
+        <line x1="320" y1="10" x2="320" y2="210" stroke="#A993B2" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <rect x="370" y="30" width="260" height="160" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="390" y="56" fill="#FFFFFF" font-family="Georgia, serif" font-size="15">Salesforce org</text>
+        <text x="390" y="80" fill="#C9A6D4" font-size="12">(packaged, least-privilege)</text>
+        <rect x="390" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="400" y="123" fill="#C9A6D4" font-size="12">Grades</text>
+        <rect x="510" y="100" width="100" height="36" rx="4" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="518" y="123" fill="#C9A6D4" font-size="12">Comments</text>
+        <path d="M270 118 H360" stroke="#F03A8F" stroke-width="2" fill="none"/>
+        <path d="M358 118 l-10 -6 v12 z" fill="#F03A8F"/>
+        <text x="272" y="108" fill="#FFE066" font-size="11">scoped integration user, write</text>
+        <path d="M370 150 H280" stroke="#4A2E52" stroke-width="2" fill="none"/>
+        <path d="M282 150 l10 -6 v12 z" fill="#4A2E52"/>
+        <text x="282" y="168" fill="#A993B2" font-size="11">read-only, named fields</text>
+      </svg></div>
         <div class="meta">Salesforce Architecture &middot; Secure APIs &middot; Technical Collaboration</div>
         <h3>Secure integration architecture for a platform I could not see</h3>
         <p>Designed the Salesforce-side schema, permission model, packaging strategy and API approach for a partner platform I never had a login to. Worked with the vendor's engineering lead to split responsibilities, verify the Salesforce half myself, and leave behind a reusable production package.</p>
         <p class="proves">Shows architecture decisions under ambiguity, least-privilege scoping, and reuse across every future client rather than one.</p>
-        <ul class="tags"><li>Schema design</li><li>Least privilege</li><li>Managed packaging</li></ul>
         <a class="more" href="work/secure-partner-integration/">Read case study</a>
       </article>
 
       <article class="card">
+        <div class="card-fig"><svg viewBox="0 0 640 230" aria-hidden="true" focusable="false" width="100%" height="auto" >
+        <rect x="10" y="20" width="200" height="90" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="28" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Legacy system</text>
+        <text x="28" y="64" fill="#C9A6D4" font-size="12">member_legacy_id</text>
+        <text x="28" y="84" fill="#C9A6D4" font-size="12">(source, read-only)</text>
+        <path d="M212 65 H300" stroke="#F03A8F" stroke-width="2" fill="none"/>
+        <path d="M298 65 l-10 -6 v12 z" fill="#F03A8F"/>
+        <rect x="300" y="35" width="120" height="60" rx="8" fill="none" stroke="#4A2E52" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="312" y="58" fill="#FFE066" font-size="12">Crosswalk +</text>
+        <text x="312" y="76" fill="#FFE066" font-size="12">validation</text>
+        <path d="M422 65 H500" stroke="#F03A8F" stroke-width="2" fill="none"/>
+        <path d="M498 65 l-10 -6 v12 z" fill="#F03A8F"/>
+        <rect x="430" y="20" width="200" height="90" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="448" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Salesforce org</text>
+        <text x="448" y="64" fill="#C9A6D4" font-size="12">member_uid (new)</text>
+        <text x="448" y="84" fill="#C9A6D4" font-size="12">rebuilt auth layer</text>
+        <path d="M530 112 V155" stroke="#A993B2" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+        <path d="M530 153 l-6 -10 h12 z" fill="#A993B2"/>
+        <rect x="430" y="155" width="200" height="60" rx="8" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="448" y="178" fill="#C9A6D4" font-size="12">Billing system</text>
+        <text x="448" y="196" fill="#FFE066" font-size="12">1 role per member/batch</text>
+        <rect x="40" y="150" width="200" height="60" rx="8" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="58" y="173" fill="#FFFFFF" font-size="13" font-weight="bold">STOP / GO GATE</text>
+        <text x="58" y="192" fill="#C9A6D4" font-size="11">cleared before full-volume run</text>
+      </svg></div>
         <div class="meta">Migration &middot; Identity &middot; Technical Risk</div>
         <h3>Identity and migration risk at scale</h3>
         <p>Worked on migration efforts involving roughly a hundred thousand legacy member records against a billing run that does not move. Rebuilt the Salesforce-side authentication from scratch when earlier patches kept drifting, and argued to keep staging validation when the deadline made skipping it tempting.</p>
         <p class="proves">Shows root-cause judgment over repeat patching, and a sign-off treated as a risk decision rather than a status check.</p>
-        <ul class="tags"><li>Identity reconciliation</li><li>Production risk</li><li>Root cause</li></ul>
         <a class="more" href="work/identity-migration/">Read case study</a>
       </article>
 
       <article class="card">
+        <div class="card-fig"><svg viewBox="0 0 640 210" aria-hidden="true" focusable="false" width="100%" height="auto" >
+        <rect x="10" y="20" width="180" height="150" rx="10" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="26" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Evaluation</text>
+        <text x="26" y="66" fill="#C9A6D4" font-size="11">Technical fit</text>
+        <text x="26" y="84" fill="#C9A6D4" font-size="11">Commercial terms</text>
+        <text x="26" y="102" fill="#C9A6D4" font-size="11">Client value</text>
+        <rect x="230" y="20" width="180" height="150" rx="10" fill="none" stroke="#4A2E52" stroke-width="2"/>
+        <text x="246" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Integration</text>
+        <text x="246" y="66" fill="#C9A6D4" font-size="11">Vendor: their API</text>
+        <text x="246" y="84" fill="#C9A6D4" font-size="11">Us: Salesforce side</text>
+        <text x="246" y="102" fill="#C9A6D4" font-size="11">Shared: data contract</text>
+        <rect x="450" y="20" width="180" height="150" rx="10" fill="none" stroke="#F03A8F" stroke-width="2"/>
+        <text x="466" y="44" fill="#FFFFFF" font-family="Georgia, serif" font-size="14">Rollout + ownership</text>
+        <text x="466" y="66" fill="#C9A6D4" font-size="11">Internal plan, circulated</text>
+        <text x="466" y="84" fill="#C9A6D4" font-size="11">Standing option, all clients</text>
+        <text x="466" y="102" fill="#FFE066" font-size="11">Owned past renewal</text>
+        <path d="M192 95 H228" stroke="#A993B2" stroke-width="2" fill="none"/>
+        <path d="M226 95 l-10 -6 v12 z" fill="#A993B2"/>
+        <path d="M412 95 H448" stroke="#A993B2" stroke-width="2" fill="none"/>
+        <path d="M446 95 l-10 -6 v12 z" fill="#A993B2"/>
+      </svg></div>
         <div class="meta">Partner Strategy &middot; Technical Diligence &middot; Operational Delivery</div>
         <h3 id="cs-partner">Bringing in a partner, not just building for one</h3>
         <p>Helped evaluate, establish and operationalize a technology partnership at company level rather than wiring up one more connector. Weighed technical feasibility against commercial terms, client value, and the internal process needed to keep it working past the first renewal.</p>
         <p class="proves">Shows technical and commercial range, and partner ownership that outlasts the integration itself.</p>
-        <ul class="tags"><li>Vendor evaluation</li><li>Commercial fit</li><li>Rollout ownership</li></ul>
         <a class="more" href="work/partner-rollout/">Read case study</a>
       </article>
 
